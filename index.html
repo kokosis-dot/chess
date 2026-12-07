@@ -114,10 +114,14 @@ h1{font-size:20px;margin:2px 0 10px;letter-spacing:.3px}
 #ml button{border:0;background:transparent;color:var(--fg);font:inherit;padding:1px 6px;border-radius:7px;cursor:pointer}
 #ml button.cur{background:var(--acc);color:#fff}
 #ml i{color:var(--mut);font-style:normal;font-size:12px;margin-left:4px}
+.av.sf{background:linear-gradient(145deg,#5aa0e6,#1d4f91)}
+.av.sf span{text-shadow:none;font-size:30px}
+.av.sm.sf span{font-size:24px}
+.sr a{color:var(--acc)}
 </style></head>
 <body>
 <div class="scr on" id="s-menu">
-<button class="vb" id="vb">v1.3</button>
+<button class="vb" id="vb">v1.3b</button>
 <div class="logo"><div class="av"><span>&#9823;&#xFE0E;</span></div><h1>Шахматы</h1><p>с Пешкиным</p></div>
 <button class="big" id="m-play">Играть</button>
 <button class="big sec" id="m-an">Анализировать</button>
@@ -133,6 +137,7 @@ h1{font-size:20px;margin:2px 0 10px;letter-spacing:.3px}
 <div class="hd"><button class="btn" id="bk-bot">&larr;</button><h2>Игра с ботом</h2></div>
 <div class="stt">Соперник</div>
 <div id="bcards" style="display:flex;flex-direction:column;gap:10px"></div>
+<div id="sfopt" style="display:none"><div class="stt">Сила Stockfish (рейтинг)</div><div class="seg" id="se" style="margin-top:8px"><button data-v="1500">1500</button><button data-v="2000">2000</button><button data-v="2500">2500</button><button data-v="0" class="on">Макс</button></div></div>
 <div class="stt">Ваш цвет</div>
 <div class="seg" id="sc"><button data-v="1" class="on">Белые</button><button data-v="0">Чёрные</button></div>
 <button class="big" id="b-start">Начать игру</button>
@@ -141,11 +146,14 @@ h1{font-size:20px;margin:2px 0 10px;letter-spacing:.3px}
 <div class="hd"><button class="btn" id="bk-set">&larr;</button><h2>Настройки</h2></div>
 <div class="sr"><div>Звук<small>Стук фигур при ходах</small></div><button class="sw" id="sw-snd" role="switch"></button></div>
 <div class="sr"><div>Комментарии ботов<small>Факты, названия дебютов и реплики</small></div><button class="sw" id="sw-cmt" role="switch"></button></div>
+<div class="stt" style="margin-top:8px">О программе</div>
+<div class="sr" style="display:block;font-size:13px;line-height:1.55;color:var(--mut)">Шахматы с Пешкиным, версия 1.3b.<br>Анализ и бот Stockfish используют движок Stockfish 19 (лицензия GPL-3.0) в сборке Stockfish.js. Исходный код: <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Stockfish</a> и <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a>.</div>
 </div>
 <div class="scr" id="s-log">
 <div class="hd"><button class="btn" id="bk-log">&larr;</button><h2>История обновлений</h2></div>
 <div class="lg">
-<div class="ver now"><span class="v">1.3</span><h3>Глобальное обновление</h3><span class="cur-t">сейчас</span><p>Главное меню. Игра вдвоём на одном телефоне. Выбор бота и цвета перед партией. Меню после партии. Анализ партий: можно листать ходы, а сильный бот показывает стрелками лучший ход и оценку. Настройки: звук и комментарии ботов. Эта история обновлений.</p></div>
+<div class="ver now"><span class="v">1.3b</span><h3>Stockfish</h3><span class="cur-t">сейчас</span><p>В игру добавлен настоящий Stockfish 19. Он делает анализ партий (точнее и глубже) и появился как отдельный бот, у которого можно выбрать силу от 1500 до максимума.</p></div>
+<div class="ver"><span class="v">1.3</span><h3>Глобальное обновление</h3><p>Главное меню. Игра вдвоём на одном телефоне. Выбор бота и цвета перед партией. Меню после партии. Анализ партий: можно листать ходы, а сильный бот показывает стрелками лучший ход и оценку. Настройки: звук и комментарии ботов. Эта история обновлений.</p></div>
 <div class="ver"><span class="v">1.1c</span><h3>Магнус Карлсен</h3><p>Появился Магнус Карлсен: самый сильный бот, который рассказывает о себе. Заодно появились четыре уровня сложности, разные дебюты у бота, красивая анимация ходов и установка как приложение.</p></div>
 <div class="ver"><span class="v">1.1b</span><h3>Боты и комментарии</h3><p>Появился бот Пешкин. Он комментирует партию: рассказывает интересные факты, называет дебюты и реагирует на ходы.</p></div>
 <div class="ver"><span class="v">1.1</span><h3>Игра на сайте</h3><p>Игру перенесли с Python на сайт: красивая доска с фигурами, ходы нажатием вместо ввода букв.</p></div>
@@ -440,14 +448,15 @@ if(chk)return say('Шах!',R(['Шах вашему королю! Берегит
 const f=nextFact();say(f[0],f[1]);}
 
 const GL={k:'\u265A\uFE0E',q:'\u265B\uFE0E',r:'\u265C\uFE0E',b:'\u265D\uFE0E',n:'\u265E\uFE0E',p:'\u265F\uFE0E'};
-const LVD=['Играет почти наугад и постоянно зевает фигуры. Для первых партий.','Новичок, примерно 600 на Chess.com (очень приблизительно): берёт зазевавшиеся фигуры, но сам часто зевает.','Серьёзный соперник: считает варианты, знает дебюты и редко ошибается.','Самый сильный режим: думает дольше всех. Это шуточный Магнус, настоящий играет сильнее.'];
-const GREET=['Привет! Я Пешкин, я только учусь. Не обижайте меня!','Привет! Я Пешкин. После каждого хода расскажу что-нибудь интересное про шахматы.','Привет! Я Пешкин. Сегодня играю всерьёз, но факты всё равно расскажу.','Сыграем? Я шуточный бот в образе Магнуса Карлсена. Настоящий играет сильнее, но я стараюсь.'];
+const LVD=['Играет почти наугад и постоянно зевает фигуры. Для первых партий.','Новичок, примерно 600 на Chess.com (очень приблизительно): берёт зазевавшиеся фигуры, но сам часто зевает.','Серьёзный соперник: считает варианты, знает дебюты и редко ошибается.','Самый сильный режим: думает дольше всех. Это шуточный Магнус, настоящий играет сильнее.','Настоящий Stockfish 19: один из сильнейших шахматных движков мира. Силу можно ограничить.'];
+const GREET=['Привет! Я Пешкин, я только учусь. Не обижайте меня!','Привет! Я Пешкин. После каждого хода расскажу что-нибудь интересное про шахматы.','Привет! Я Пешкин. Сегодня играю всерьёз, но факты всё равно расскажу.','Сыграем? Я шуточный бот в образе Магнуса Карлсена. Настоящий играет сильнее, но я стараюсь.','Я Stockfish, один из сильнейших шахматных движков мира. Выбирайте силу и играйте!'];
 const MF=['Мой рекордный рейтинг — 2882. Никто в истории не поднимался выше.','Я стал гроссмейстером в 13 лет. Некоторые в этом возрасте ещё учат, как ходит конь.','В 19 лет я стал самым молодым лидером мирового рейтинга в истории.','В 2013 году в Ченнаи я обыграл Вишванатана Ананда и стал чемпионом мира.','Я защищал титул чемпиона мира четыре раза: в 2014, 2016, 2018 и 2021 годах.','Я одновременно был чемпионом мира в классике, рапиде и блице.','В 2018–2020 годах я сыграл 125 классических партий подряд без поражений. Это рекорд.','Мой любимый стиль: позиция вроде бы ровная, а потом соперник сам ошибается. Это называется техника.','Я много раз выигрывал знаменитый турнир в Вейк-ан-Зее.','В 2023 году я сам отказался защищать титул чемпиона мира. Могу себе позволить.','Я снимался в рекламе одежды G-Star Raw. Шахматист тоже может быть красивым.','Я болею за «Реал Мадрид», а в 2019 году на время возглавил мировой рейтинг Fantasy Premier League. Везде стараюсь быть первым.','В 2020 году я запустил собственную серию онлайн-турниров. Участвовать мог любой, выигрывать обычно получалось у меня.','Моя компания Play Magnus в 2022 году стала частью Chess.com. Вот так хобби превращается в бизнес.'];
 let mq=[];const nextM=()=>{if(!mq.length)mq=MF.map((_,i)=>i).sort(()=>Math.random()-.5);return MF[mq.pop()];};
-const who=()=>level===3?'Магнус':'Пешкин';
+const who=()=>level===3?'Магнус':level===4?'Stockfish':'Пешкин';
 const MG_SVG='<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="50" fill="#1f2f57"/><path d="M14 100Q16 74 50 72Q84 74 86 100Z" fill="#e9edf6"/><path d="M42 72L50 86L58 72Z" fill="#1f2f57"/><rect x="43" y="56" width="14" height="18" rx="6" fill="#e8b98f"/><ellipse cx="50" cy="42" rx="17" ry="20" fill="#f1c9a5"/><path d="M32 40Q30 20 50 19Q70 20 68 40Q64 29 50 29Q36 29 32 40Z" fill="#6b4a32"/><circle cx="43" cy="44" r="2" fill="#2b2b2b"/><circle cx="57" cy="44" r="2" fill="#2b2b2b"/><path d="M44 53Q50 57 56 52" stroke="#9c5a3c" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="80" cy="80" r="15" fill="#f4c542"/><text x="80" y="87" font-size="20" text-anchor="middle" fill="#3a2a00" font-family="serif">&#9818;</text></svg>';
 function setPersona(){const mg=level===3,a=$('av');a.className='av'+(mg?' mg':'');
 if(mg){a.innerHTML='';const im=document.createElement('img');im.alt='';im.onerror=()=>{a.innerHTML=MG_SVG;};im.src='magnus.png';a.appendChild(im);}
+else if(level===4){a.className='av sf';a.innerHTML='<span>🐟</span>';}
 else a.innerHTML='<span>&#9823;&#xFE0E;</span>';}
 function commentM(){
 const kg=G.b.indexOf(G.white?'K':'k'),chk=attacked(G.b,kg,!G.white);
@@ -458,9 +467,9 @@ if(info&&info.castle)return say('Магнус','Рокировка. Король
 if(chk)return say('Магнус','Шах. Продолжайте, мне интересно.');
 say('Магнус о себе',nextM());}
 let played=[],shown={},info=null,hinfo=null,tok=0,G=newGame(),human=true,level=1,orient=true,mode='bot',cur='menu',hist=[],last=null,sel=-1,busy=false,over=false,LM=[],pend=[];
-let selLevel=1,selColor=true,snd=true,cmt=true,pm={},wk=null,wurl=null,aw=null,awurl=null,AC=null,dip=null,ANS=3.5;
+let sfElo=0,SFMS=1200,SFA=2500,selLevel=1,selColor=true,snd=true,cmt=true,pm={},wk=null,wurl=null,aw=null,awurl=null,AC=null,dip=null,ANS=3.5;
 const AN={moves:[],sans:[],idx:0,cache:{},rid:0};
-const BN=['Лёгкий','Средний','Сильный','Магнус Карлсен'];
+const BN=['Лёгкий','Средний','Сильный','Магнус Карлсен','Stockfish'];
 const SCR=['menu','play','bot','set','log','board'],PAR={play:'menu',bot:'play',set:'menu',log:'menu',board:'menu'};
 try{const s=JSON.parse(localStorage.getItem('pk13')||'{}');if('snd' in s)snd=!!s.snd;if('cmt' in s)cmt=!!s.cmt;}catch(e){}
 function saveS(){try{localStorage.setItem('pk13',JSON.stringify({snd:snd,cmt:cmt}));}catch(e){}}
@@ -517,18 +526,19 @@ return s+(chk?(has?'+':'#'):'');}
 /* ---------- экраны ---------- */
 function go(id,push){cur=id;for(const s of SCR)$('s-'+s).classList[s===id?'add':'remove']('on');
 if(push!==false&&typeof history!=='undefined'&&history.pushState){try{history.pushState({s:id},'');}catch(e){}}
-if(id!=='board'){tok++;AN.rid++;if(aw){try{aw.terminate();}catch(e){}aw=null;}}}
+if(id!=='board'){tok++;AN.rid++;sfCancel();if(aw){try{aw.terminate();}catch(e){}aw=null;}}}
 function back(){if(typeof history!=='undefined'&&history.state&&history.state.s){history.back();}else go(PAR[cur]||'menu',false);}
 function setupBoardUI(){const an=mode==='an';
 $('top-bot').style.display=(mode==='bot'&&cmt)?'':'none';
 $('c-game').style.display=an?'none':'';$('c-an').style.display=an?'':'none';
 $('st2').style.display=an?'':'none';
 $('un').style.display=an?'none':'';$('fl-g').style.display=mode==='local'?'':'none';}
-function resetGame(){tok++;mkWorker();G=newGame();played=[];shown={};info=null;hinfo=null;hist=[];last=null;sel=-1;busy=false;over=false;
+function resetGame(){tok++;sfCancel();mkWorker();G=newGame();played=[];shown={};info=null;hinfo=null;hist=[];last=null;sel=-1;busy=false;over=false;
 $('pr').classList.remove('on');$('go').classList.remove('on');syncPieces();}
 function startBot(){mode='bot';level=selLevel;human=selColor;orient=human;resetGame();setPersona();say(who(),GREET[level]);setupBoardUI();go('board');after();}
 function startLocal(){mode='local';orient=true;resetGame();setupBoardUI();go('board');after();}
 function startAN(fromGame){
+sfCancel();
 const mv=[];
 if(fromGame){const g=newGame();for(const u of played){const m=legal(g).find(x=>uci(x)===u);if(!m)break;mv.push(m);make(g,m);}}
 else orient=true;
@@ -565,10 +575,14 @@ function botMove(){busy=true;render();setSt('Бот думает…');say(who(),
 const tk=++tok,t0=Date.now(),lvl=level,minD=700+Math.random()*1100;
 const fin=r=>{if(tk!==tok)return;const w=Math.max(0,minD-(Date.now()-t0));
 setTimeout(()=>{if(tk!==tok)return;busy=false;doMove(r.m);after();if(!over)comment();hinfo=null;},w);};
-const sync=()=>setTimeout(()=>fin({m:choose(G,lvl,played)}),80);
+const own=l=>{const sync=()=>setTimeout(()=>fin({m:choose(G,l,played)}),80);
 if(wk){wk.onmessage=e=>fin(e.data);wk.onerror=()=>{wk=null;sync();};
-wk.postMessage({g:{b:G.b,castle:G.castle,ep:G.ep,half:G.half,white:G.white,keys:G.keys},lv:lvl,pl:played});}
-else sync();}
+wk.postMessage({g:{b:G.b,castle:G.castle,ep:G.ep,half:G.half,white:G.white,keys:G.keys},lv:l,pl:played});}
+else sync();};
+if(lvl===4){const bk=bookMove(G,legal(G),played,12);
+if(bk!==null){fin({m:bk});return;}
+sfSearch({moves:played.slice(),ms:SFMS,elo:sfElo,cb:r=>{const m=legal(G).find(x=>uci(x)===r.best);if(m)fin({m:m});else own(3);},fail:()=>own(3)});return;}
+own(lvl);}
 function tap(sq){
 if(busy||over)return;
 if(mode==='bot'&&G.white!==human)return;
@@ -605,6 +619,13 @@ awurl=awurl||URL.createObjectURL(new Blob([src],{type:'text/javascript'}));aw=ne
 function evTxt(r){const s=r.s,g=G;
 if(Math.abs(s)>MATE-100){const n=Math.ceil((MATE-Math.abs(s))/2);return((s>0)===g.white?'Белые':'Чёрные')+' ставят мат в '+n;}
 const w=g.white?s:-s;return 'Оценка: '+(w>0?'+':'')+(w/100).toFixed(2);}
+function anOwn(id,done){mkAW();
+if(aw){aw.onmessage=e=>done(e.data);aw.onerror=()=>{aw=null;setTimeout(()=>done(think(G,1.5,20)),30);};
+aw.postMessage({id:id,g:{b:G.b,castle:G.castle,ep:G.ep,half:G.half,white:G.white,keys:G.keys},secs:ANS});}
+else setTimeout(()=>{if(id!==AN.rid)return;done(think(G,Math.min(ANS,1.5),20));},40);}
+function sfRes(r){const m=legal(G).find(x=>uci(x)===r.best);if(!m)return null;
+let s;if(r.t==='mate')s=r.v>0?MATE-(2*r.v-1):-MATE+2*(-r.v);else s=r.v;
+return{m:m,s:s,d:r.d,sf:1,mt:r.t==='mate'};}
 function anRequest(){
 $('st2').textContent='';
 if(!legal(G).length){const s=status(G);setSt(s==='mate'?'Мат: победили '+(G.white?'чёрные':'белые'):(s||'Ничья'));$('ar').innerHTML='';return;}
@@ -613,15 +634,44 @@ if(c){showAN(c);return;}
 setSt('Анализирую…');$('ar').innerHTML='';
 const id=++AN.rid;
 const done=r=>{if(id!==AN.rid)return;AN.cache[k]=r;showAN(r);};
-mkAW();
-if(aw){aw.onmessage=e=>done(e.data);aw.onerror=()=>{aw=null;setTimeout(()=>done(think(G,1.5,20)),30);};
-aw.postMessage({id:id,g:{b:G.b,castle:G.castle,ep:G.ep,half:G.half,white:G.white,keys:G.keys},secs:ANS});}
-else setTimeout(()=>{if(id!==AN.rid)return;done(think(G,Math.min(ANS,1.5),20));},40);}
+const own=()=>{if(id===AN.rid)anOwn(id,done);};
+sfSearch({moves:AN.moves.slice(0,AN.idx).map(uci),ms:SFA,cb:r=>{const x=sfRes(r);if(x)done(x);else own();},fail:own});}
 function showAN(r){
 setSt(r.d===0?'Единственный ход: '+san(G,r.m):evTxt(r)+' · Лучший: '+san(G,r.m));
 let t='';const pv=AN.idx<AN.moves.length?AN.moves[AN.idx]:null;
 if(pv!==null)t=pv===r.m?'В партии сыгран лучший ход ✓':'В партии сыграно: '+AN.sans[AN.idx];
+if(r.sf)t+=(t?' · ':'')+'Stockfish'+(r.mt?'':', глубина '+r.d);
 $('st2').textContent=t;drawArrows(r);}
+/* ---------- Stockfish ---------- */
+const sf={w:null,fail:false,rdy:false,job:null,pend:null,skip:0,info:null};
+function sfStart(){if(sf.w||sf.fail)return;
+try{sf.w=new Worker('stockfish-19-lite-single.js');}catch(e){sf.fail=true;sf.w=null;return;}
+sf.w.onmessage=e=>sfMsg(typeof e.data==='string'?e.data:'');
+sf.w.onerror=()=>sfDie();
+sf.w.postMessage('uci');}
+function sfDie(){sf.fail=true;sf.rdy=false;try{if(sf.w)sf.w.terminate();}catch(e){}sf.w=null;
+const js=[sf.job,sf.pend];sf.job=sf.pend=null;for(const j of js)if(j&&j.fail)j.fail();}
+function sfMsg(l){
+if(l==='uciok'){sf.w.postMessage('setoption name Hash value 16');sf.w.postMessage('isready');}
+else if(l==='readyok'){sf.rdy=true;sfRun();}
+else if(l.indexOf('info')===0&&sf.job){
+const d=l.match(/ depth (\d+)/),c=l.match(/ score (cp|mate) (-?\d+)/);
+if(d&&c&&!/ (lowerbound|upperbound)/.test(l))sf.info={d:+d[1],t:c[1],v:+c[2]};}
+else if(l.indexOf('bestmove')===0){
+if(sf.skip>0){sf.skip--;sfRun();return;}
+const j=sf.job;sf.job=null;const b=l.split(' ')[1];
+if(j){const i=sf.info||{d:0,t:'cp',v:0};j.cb({best:b,t:i.t,v:i.v,d:i.d});}
+sfRun();}}
+function sfRun(){if(!sf.rdy||!sf.pend||sf.job||sf.skip>0)return;
+const j=sf.job=sf.pend;sf.pend=null;sf.info=null;const w=sf.w;
+if(j.elo){w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('setoption name UCI_Elo value '+j.elo);}
+else w.postMessage('setoption name UCI_LimitStrength value false');
+w.postMessage('position startpos'+(j.moves.length?' moves '+j.moves.join(' '):''));
+w.postMessage('go movetime '+j.ms);}
+function sfSearch(j){sfStart();if(sf.fail){if(j.fail)j.fail();return;}
+if(sf.job){sf.job=null;sf.skip++;sf.w.postMessage('stop');}
+sf.pend=j;sfRun();}
+function sfCancel(){sf.pend=null;if(sf.job){sf.job=null;sf.skip++;try{sf.w.postMessage('stop');}catch(e){}}}
 function arrow(f,t,col,w){
 const X=s=>(orient?s&7:7-(s&7))+.5,Y=s=>(orient?s>>3:7-(s>>3))+.5;
 const x1=X(f),y1=Y(f),x2=X(t),y2=Y(t),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,hl=.45,hw=.42;
@@ -636,13 +686,14 @@ $('ar').innerHTML='<g opacity=".85">'+h+'</g>';}
 function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 [...$(id).children].forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(+b.dataset.v);});}
 function renderCards(){let h='';
-for(let i=0;i<4;i++)h+='<div class="bc'+(i===selLevel?' on':'')+'" data-v="'+i+'"><div class="av sm'+(i===3?' mg':'')+'">'+(i===3?MG_SVG:'<span>&#9823;&#xFE0E;</span>')+'</div><div><b>'+BN[i]+'</b><small>'+LVD[i]+'</small></div></div>';
-$('bcards').innerHTML=h;}
+for(let i=0;i<5;i++)h+='<div class="bc'+(i===selLevel?' on':'')+'" data-v="'+i+'"><div class="av sm'+(i===3?' mg':i===4?' sf':'')+'">'+(i===3?MG_SVG:i===4?'<span>🐟</span>':'<span>&#9823;&#xFE0E;</span>')+'</div><div><b>'+BN[i]+'</b><small>'+LVD[i]+'</small></div></div>';
+$('bcards').innerHTML=h;$('sfopt').style.display=selLevel===4?'':'none';}
 function setSw(id,on){$(id).classList[on?'add':'remove']('on');}
 $('bd').addEventListener('click',e=>{const c=e.target.closest('.c');if(c)tap(+c.dataset.s);});
 $('ml').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPly(+b.dataset.i,false);});
 $('bcards').addEventListener('click',e=>{const c=e.target.closest('.bc');if(c){selLevel=+c.dataset.v;renderCards();}});
 seg('sc',v=>{selColor=!!v;});
+seg('se',v=>{sfElo=v;});
 $('m-play').onclick=()=>go('play');
 $('m-an').onclick=()=>startAN(false);
 $('m-set').onclick=()=>go('set');
